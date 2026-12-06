@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador de exportación · Andina Export</title>
+  <style>
+    /* Variables de colores de marca */
+    :root {
+      --verde-andino: #2F5D3A;
+      --terracota: #C0683A;
+      --fondo-crema: #F3EAD8;
+      --blanco: #FFFFFF;
+      --texto-oscuro: #242A25;
+      --borde-suave: #D8CEBC;
+      --alerta-fondo: #FDECEA;
+      --alerta-texto: #B71C1C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--fondo-crema);
+      color: var(--texto-oscuro);
+      line-height: 1.5;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .contenedor {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--blanco);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(47, 93, 58, 0.12);
+      overflow: hidden;
+    }
+
+    /* Encabezado */
+    header {
+      background-color: var(--verde-andino);
+      color: var(--blanco);
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .marca {
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    /* Formulario */
+    main {
+      padding: 24px 20px;
+    }
+
+    .grupo-campo {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--verde-andino);
+      font-size: 1rem;
+    }
+
+    select,
+    input[type="number"],
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      border: 2px solid var(--borde-suave);
+      border-radius: 10px;
+      background-color: var(--blanco);
+      color: var(--texto-oscuro);
+      transition: border-color 0.2s;
+    }
+
+    select:focus,
+    input[type="number"]:focus,
+    input[type="text"]:focus,
+    input[type="email"]:focus {
+      outline: none;
+      border-color: var(--verde-andino);
+    }
+
+    /* Opciones de entrega (FOB / CIF) */
+    .opciones-entrega {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .opcion-radio {
+      position: relative;
+    }
+
+    .opcion-radio input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .opcion-radio span {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px 10px;
+      border: 2px solid var(--borde-suave);
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      height: 100%;
+    }
+
+    .opcion-radio small {
+      font-weight: 400;
+      font-size: 0.8rem;
+      color: #5C635D;
+      margin-top: 2px;
+    }
+
+    .opcion-radio input[type="radio"]:checked + span {
+      border-color: var(--verde-andino);
+      background-color: rgba(47, 93, 58, 0.08);
+      color: var(--verde-andino);
+    }
+
+    /* Mensaje de error / pedido mínimo */
+    .aviso-error {
+      display: none;
+      background-color: var(--alerta-fondo);
+      color: var(--alerta-texto);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 8px;
+      border-left: 4px solid var(--alerta-texto);
+    }
+
+    /* Botones grandes */
+    .boton {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .boton:active {
+      transform: scale(0.98);
+    }
+
+    .boton-calcular {
+      background-color: var(--terracota);
+      color: var(--blanco);
+      margin-top: 8px;
+    }
+
+    .boton-calcular:hover {
+      opacity: 0.94;
+    }
+
+    .boton-abrir-modal {
+      background-color: var(--verde-andino);
+      color: var(--blanco);
+      margin-top: 18px;
+    }
+
+    .boton-abrir-modal:hover {
+      opacity: 0.94;
+    }
+
+    /* Contenedor de botones lado a lado en el popup */
+    .botones-modal-fila {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .botones-modal-fila .boton {
+      padding: 13px 10px;
+      font-size: 0.95rem;
+      line-height: 1.25;
+      margin-top: 0;
+    }
+
+    .boton-whatsapp {
+      background-color: var(--verde-andino);
+      color: var(--blanco);
+    }
+
+    .boton-whatsapp:hover {
+      opacity: 0.94;
+    }
+
+    .boton-correo {
+      background-color: var(--blanco);
+      color: var(--verde-andino);
+      border: 2px solid var(--verde-andino);
+    }
+
+    .boton-correo:hover {
+      background-color: rgba(47, 93, 58, 0.08);
+    }
+
+    /* Caja de resultados */
+    .resultado-caja {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      background-color: var(--fondo-crema);
+      border-radius: 12px;
+      border: 1px solid var(--borde-suave);
+    }
+
+    .resultado-titulo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--verde-andino);
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--borde-suave);
+      padding-bottom: 8px;
+    }
+
+    .linea-detalle {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+    }
+
+    .linea-descuento {
+      color: var(--verde-andino);
+      font-weight: 600;
+    }
+
+    .linea-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 2px solid var(--borde-suave);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--texto-oscuro);
+    }
+
+    /* Popup / Modal */
+    .modal-fondo {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(36, 42, 37, 0.65);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-fondo.activo {
+      display: flex;
+    }
+
+    .modal-ventana {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background-color: var(--blanco);
+      border-radius: 16px;
+      padding: 22px 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      animation: aparecerModal 0.2s ease-out;
+    }
+
+    @keyframes aparecerModal {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-cabecera {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .btn-cerrar-modal {
+      flex-shrink: 0;
+      background: rgba(47, 93, 58, 0.08);
+      border: none;
+      color: var(--verde-andino);
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-cerrar-modal:hover {
+      background: rgba(47, 93, 58, 0.16);
+    }
+
+    .subtitulo-vias {
+      font-size: 0.9rem;
+      color: #5C635D;
+      margin: 0;
+    }
+
+    .campo-b2b {
+      margin-bottom: 13px;
+    }
+
+    .campo-b2b label {
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+      color: var(--texto-oscuro);
+    }
+
+    .campo-b2b input,
+    .campo-b2b select {
+      padding: 11px 12px;
+      font-size: 0.95rem;
+    }
+
+    .fila-doble {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 400px) {
+      .fila-doble {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+
+    /* Pie de página */
+    footer {
+      text-align: center;
+      padding: 16px 20px 24px;
+      font-size: 0.85rem;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="contenedor">
+    <header>
+      <p class="marca">Andina Export · Del Ande a tu taza</p>
+      <h1>Cotizador de exportación</h1>
+    </header>
+
+    <main>
+      <!-- 1. Selección de producto -->
+      <div class="grupo-campo">
+        <label for="producto">1. Elige el producto</label>
+        <select id="producto"></select>
+      </div>
+
+      <!-- 2. Cantidad en kilogramos -->
+      <div class="grupo-campo">
+        <label for="cantidad">2. Cantidad (mínimo 100 kg)</label>
+        <input type="number" id="cantidad" placeholder="Ej. 1000" min="1" inputmode="numeric">
+        <div id="aviso-minimo" class="aviso-error">El pedido mínimo es de 100 kg</div>
+      </div>
+
+      <!-- 3. Condición de entrega -->
+      <div class="grupo-campo">
+        <label>3. Condición de entrega</label>
+        <div class="opciones-entrega">
+          <label class="opcion-radio">
+            <input type="radio" name="condicion" value="FOB" checked>
+            <span>
+              FOB Callao
+              <small>Precio base</small>
+            </span>
+          </label>
+          <label class="opcion-radio">
+            <input type="radio" name="condicion" value="CIF">
+            <span>
+              CIF Hamburgo
+              <small>+ US$ 0,45 / kg</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 4. Botón calcular -->
+      <button type="button" id="btn-calcular" class="boton boton-calcular">
+        Calcular cotización
+      </button>
+
+      <!-- Resultados y botón disparador del popup -->
+      <section id="seccion-resultado" class="resultado-caja" aria-live="polite">
+        <div class="resultado-titulo">Resumen referencial</div>
+
+        <div class="linea-detalle">
+          <span>Precio por kg:</span>
+          <strong id="res-precio-kg">US$ 0,00</strong>
+        </div>
+
+        <div class="linea-detalle">
+          <span>Subtotal:</span>
+          <strong id="res-subtotal">US$ 0,00</strong>
+        </div>
+
+        <div class="linea-detalle linea-descuento">
+          <span id="res-texto-descuento">Descuento por volumen (0%):</span>
+          <strong id="res-monto-descuento">- US$ 0,00</strong>
+        </div>
+
+        <div class="linea-total">
+          <span>Total referencial:</span>
+          <span id="res-total">US$ 0,00</span>
+        </div>
+
+        <!-- Botón que abre el popup -->
+        <button type="button" id="btn-abrir-modal" class="boton boton-abrir-modal">
+          Solicitar información
+        </button>
+      </section>
+    </main>
+
+    <footer>
+      Precios referenciales · Cotización válida por 15 días
+    </footer>
+  </div>
+
+  <!-- 5. Popup (Modal) de contacto B2B -->
+  <div id="modal-b2b" class="modal-fondo" role="dialog" aria-modal="true" aria-label="Formulario de solicitud">
+    <div class="modal-ventana">
+      <div class="modal-cabecera">
+        <p class="subtitulo-vias">Completa lo indispensable para enrutar tu solicitud y enviarla por WhatsApp o correo:</p>
+        <button type="button" id="btn-cerrar-modal" class="btn-cerrar-modal" aria-label="Cerrar ventana">&times;</button>
+      </div>
+
+      <div class="campo-b2b">
+        <label for="b2b-tipo">Tipo de consulta / Perfil</label>
+        <select id="b2b-tipo">
+          <option value="Compra / Cotización">Compra / Cotización</option>
+          <option value="Alianza / Proveedores">Alianza / Proveedores</option>
+          <option value="Información general">Información general</option>
+        </select>
+      </div>
+
+      <div class="fila-doble">
+        <div class="campo-b2b">
+          <label for="b2b-nombre">Nombre</label>
+          <input type="text" id="b2b-nombre" placeholder="Ej. Lukas Weber">
+        </div>
+        <div class="campo-b2b">
+          <label for="b2b-empresa">Empresa</label>
+          <input type="text" id="b2b-empresa" placeholder="Ej. Kaffeerösterei">
+        </div>
+      </div>
+
+      <div class="campo-b2b">
+        <label for="b2b-correo">Correo corporativo</label>
+        <input type="email" id="b2b-correo" placeholder="nombre@empresa.de">
+      </div>
+
+      <div class="campo-b2b">
+        <label for="b2b-motivo">Producto / Motivo de interés</label>
+        <input type="text" id="b2b-motivo" placeholder="Ej. Café verde orgánico - Cosecha actual">
+      </div>
+
+      <div class="campo-b2b">
+        <label for="b2b-volumen">Volumen / Alcance</label>
+        <input type="text" id="b2b-volumen" placeholder="Ej. 1.000 kg - CIF Hamburgo">
+      </div>
+
+      <div id="aviso-b2b" class="aviso-error" style="margin-bottom: 12px;">
+        Por favor completa tu nombre, empresa y correo corporativo antes de enviar.
+      </div>
+
+      <div class="botones-modal-fila">
+        <a id="btn-whatsapp" class="boton boton-whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+          Pedir cotización por WhatsApp
+        </a>
+        <a id="btn-correo" class="boton boton-correo" href="#">
+          Pedir cotización por correo
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TABLA DE PRECIOS Y REGLAS DE NEGOCIO
+    // =========================================================================
+    const CATALOGO_PRODUCTOS = [
+      {
+        nombre: "Café verde orgánico",
+        precioKg: 7.80 // Para cambiar un precio, edita solo este número
+      },
+      {
+        nombre: "Café tostado orgánico",
+        precioKg: 14.60 // Para cambiar un precio, edita solo este número
+      },
+      {
+        nombre: "Quinua blanca orgánica",
+        precioKg: 3.40 // Para cambiar un precio, edita solo este número
+      },
+      {
+        nombre: "Quinua tricolor orgánica",
+        precioKg: 4.90 // Para cambiar un precio, edita solo este número
+      }
+    ];
+
+    const RECARGO_CIF_HAMBURGO = 0.45; // Para cambiar un precio, edita solo este número
+
+    // =========================================================================
+    // LÓGICA DE LA APLICACIÓN
+    // =========================================================================
+    const selectProducto = document.getElementById("producto");
+    const inputCantidad = document.getElementById("cantidad");
+    const avisoMinimo = document.getElementById("aviso-minimo");
+    const btnCalcular = document.getElementById("btn-calcular");
+    const seccionResultado = document.getElementById("seccion-resultado");
+
+    const resPrecioKg = document.getElementById("res-precio-kg");
+    const resSubtotal = document.getElementById("res-subtotal");
+    const resTextoDescuento = document.getElementById("res-texto-descuento");
+    const resMontoDescuento = document.getElementById("res-monto-descuento");
+    const resTotal = document.getElementById("res-total");
+
+    // Elementos del Popup / Modal B2B
+    const modalB2b = document.getElementById("modal-b2b");
+    const btnAbrirModal = document.getElementById("btn-abrir-modal");
+    const btnCerrarModal = document.getElementById("btn-cerrar-modal");
+
+    const b2bTipo = document.getElementById("b2b-tipo");
+    const b2bNombre = document.getElementById("b2b-nombre");
+    const b2bEmpresa = document.getElementById("b2b-empresa");
+    const b2bCorreo = document.getElementById("b2b-correo");
+    const b2bMotivo = document.getElementById("b2b-motivo");
+    const b2bVolumen = document.getElementById("b2b-volumen");
+    const avisoB2b = document.getElementById("aviso-b2b");
+
+    const btnWhatsapp = document.getElementById("btn-whatsapp");
+    const btnCorreo = document.getElementById("btn-correo");
+
+    let ultimoTotalTexto = "US$ 0,00";
+
+    // Da formato de moneda en dólares con coma decimal (estilo europeo/latino)
+    function formatearDolares(valor) {
+      return "US$ " + valor.toLocaleString("de-DE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // Llena la lista desplegable al cargar la página
+    function cargarProductos() {
+      CATALOGO_PRODUCTOS.forEach((producto, indice) => {
+        const opcion = document.createElement("option");
+        opcion.value = indice;
+        opcion.textContent = `${producto.nombre} (${formatearDolares(producto.precioKg)} / kg)`;
+        selectProducto.appendChild(opcion);
+      });
+    }
+
+    // Funciones para abrir y cerrar el popup
+    function abrirPopup() {
+      avisoB2b.style.display = "none";
+      actualizarEnlacesContacto();
+      modalB2b.classList.add("activo");
+    }
+
+    function cerrarPopup() {
+      modalB2b.classList.remove("activo");
+    }
+
+    // Actualiza dinámicamente los enlaces de WhatsApp y Correo con los datos B2B
+    function actualizarEnlacesContacto() {
+      const tipo = b2bTipo.value;
+      const nombre = b2bNombre.value.trim() || "No especificado";
+      const empresa = b2bEmpresa.value.trim() || "No especificada";
+      const correo = b2bCorreo.value.trim() || "No especificado";
+      const motivo = b2bMotivo.value.trim() || "No especificado";
+      const volumen = b2bVolumen.value.trim() || "No especificado";
+
+      const mensajeB2B =
+        `Hola Andina Export, envío una solicitud de cotización:
+` +
+        `• Tipo de consulta: ${tipo}
+` +
+        `• Nombre: ${nombre}
+` +
+        `• Empresa: ${empresa}
+` +
+        `• Correo corporativo: ${correo}
+` +
+        `• Producto / Motivo: ${motivo}
+` +
+        `• Volumen / Alcance: ${volumen}
+` +
+        `• Total referencial calculado: ${ultimoTotalTexto}`;
+
+      btnWhatsapp.href = `https://wa.me/?text=${encodeURIComponent(mensajeB2B)}`;
+
+      const asuntoCorreo = `[${tipo}] ${empresa} - ${motivo}`;
+      btnCorreo.href = `mailto:?subject=${encodeURIComponent(asuntoCorreo)}&body=${encodeURIComponent(mensajeB2B)}`;
+    }
+
+    // Valida que los campos esenciales del formulario B2B estén completos antes de enviar
+    function validarFormularioB2B(evento) {
+      if (!b2bNombre.value.trim() || !b2bEmpresa.value.trim() || !b2bCorreo.value.trim()) {
+        evento.preventDefault();
+        avisoB2b.style.display = "block";
+        return false;
+      }
+      avisoB2b.style.display = "none";
+      actualizarEnlacesContacto();
+      return true;
+    }
+
+    // Calcula y muestra la cotización
+    function calcularCotizacion() {
+      const cantidadKg = parseFloat(inputCantidad.value);
+
+      // Validar pedido mínimo de 100 kg
+      if (isNaN(cantidadKg) || cantidadKg < 100) {
+        avisoMinimo.style.display = "block";
+        seccionResultado.style.display = "none";
+        return;
+      }
+
+      // Ocultar avisos previos
+      avisoMinimo.style.display = "none";
+      avisoB2b.style.display = "none";
+
+      // Obtener producto y condición elegida
+      const productoElegido = CATALOGO_PRODUCTOS[selectProducto.value];
+      const condicionElegida = document.querySelector('input[name="condicion"]:checked').value;
+
+      // Calcular precio unitario según condición (FOB o CIF)
+      let precioUnitario = productoElegido.precioKg;
+      let nombreCondicion = "FOB Callao";
+
+      if (condicionElegida === "CIF") {
+        precioUnitario += RECARGO_CIF_HAMBURGO;
+        nombreCondicion = "CIF Hamburgo";
+      }
+
+      // Calcular subtotal
+      const subtotal = precioUnitario * cantidadKg;
+
+      // Determinar porcentaje de descuento por volumen
+      let porcentajeDescuento = 0;
+      if (cantidadKg >= 5000) {
+        porcentajeDescuento = 8;
+      } else if (cantidadKg >= 1000) {
+        porcentajeDescuento = 5;
+      }
+
+      const montoDescuento = subtotal * (porcentajeDescuento / 100);
+      const totalReferencial = subtotal - montoDescuento;
+      ultimoTotalTexto = formatearDolares(totalReferencial);
+
+      // Mostrar resultados en pantalla
+      resPrecioKg.textContent = formatearDolares(precioUnitario);
+      resSubtotal.textContent = formatearDolares(subtotal);
+      resTextoDescuento.textContent = `Descuento por volumen (${porcentajeDescuento} %):`;
+      resMontoDescuento.textContent = `- ${formatearDolares(montoDescuento)}`;
+      resTotal.textContent = ultimoTotalTexto;
+
+      // Prellenar producto y volumen/alcance en el formulario B2B
+      b2bMotivo.value = productoElegido.nombre;
+      b2bVolumen.value = `${cantidadKg.toLocaleString("de-DE")} kg · ${nombreCondicion}`;
+
+      // Actualizar enlaces con los datos actuales
+      actualizarEnlacesContacto();
+
+      // Mostrar caja de resultados
+      seccionResultado.style.display = "block";
+    }
+
+    // Eventos principales
+    btnCalcular.addEventListener("click", calcularCotizacion);
+    btnAbrirModal.addEventListener("click", abrirPopup);
+    btnCerrarModal.addEventListener("click", cerrarPopup);
+
+    // Cerrar popup al hacer clic fuera de la ventana o presionar Escape
+    modalB2b.addEventListener("click", (evento) => {
+      if (evento.target === modalB2b) {
+        cerrarPopup();
+      }
+    });
+
+    document.addEventListener("keydown", (evento) => {
+      if (evento.key === "Escape" && modalB2b.classList.contains("activo")) {
+        cerrarPopup();
+      }
+    });
+
+    // Actualizar enlaces al escribir en el formulario B2B
+    [b2bTipo, b2bNombre, b2bEmpresa, b2bCorreo, b2bMotivo, b2bVolumen].forEach((campo) => {
+      campo.addEventListener("input", actualizarEnlacesContacto);
+      campo.addEventListener("change", actualizarEnlacesContacto);
+    });
+
+    btnWhatsapp.addEventListener("click", validarFormularioB2B);
+    btnCorreo.addEventListener("click", validarFormularioB2B);
+
+    cargarProductos();
+  </script>
+
+</body>
+</html>
